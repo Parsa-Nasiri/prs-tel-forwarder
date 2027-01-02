@@ -3,7 +3,7 @@ name: Telegram to Rubika Forwarder
 on:
   schedule:
     # Every 6 hours – 00:00, 06:00, 12:00, 18:00 UTC
-    - cron: "0 */6 * * *"
+    - cron: "*/20 * * * *"
   workflow_dispatch:   # allow manual trigger
 
 # Prevent overlapping jobs – if a previous run is still active,
@@ -20,6 +20,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Use public DNS for Rubika bot API
+        run: |
+          echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf
+          echo "nameserver 1.1.1.1" | sudo tee -a /etc/resolv.conf
+          getent hosts botapi.rubika.ir || nslookup botapi.rubika.ir || true
 
       - name: Set up Python
         uses: actions/setup-python@v5
